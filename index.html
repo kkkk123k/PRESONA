@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between Touch and Resonance | PRESONA · ACM MM 2026</title>
+<meta name="description" content="We use piano generation to study what makes a performance sound live. PRESONA combines phrase-level control of expressive MIDI with audio-guided refinement.">
+<meta name="theme-color" content="#fbfcfa">
+<meta name="citation_title" content="Between Touch and Resonance: Factorised Liveness Modelling for Controllable Piano Performance Generation">
+<meta name="citation_author" content="Kaichen Wang">
+<meta name="citation_author" content="Lin Shen">
+<meta name="citation_author" content="Chenkun Sun">
+<meta name="citation_author" content="Jishang Chen">
+<meta name="citation_author" content="Kun Qian">
+<meta name="citation_author" content="Bin Hu">
+<meta name="citation_author" content="Augusto Sarti">
+<meta name="citation_author" content="Björn Schuller">
+<meta name="citation_doi" content="10.1145/3767308.3836442">
+<meta name="citation_publication_date" content="2026">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/icons.js"></script>
+<script defer src="page.js"></script>
+<script defer src="art.js"></script>
+</head>
+<body>
+<a class="skip" href="#motivation">Skip to research</a>
+<header>
+<div class="bar">
+<a class="brand" href="#overview"><svg width="36" height="34" viewBox="0 0 36 34" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#146457" stroke-width="3.6" stroke-linecap="round"><path d="M3 14v8m6-14v19m6-24v21m6-14v20m6-23v16m6-10v5"/></svg>PRESONA</a>
+<nav id="links" aria-label="Sections">
+<a href="#overview">Overview</a><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#results">Results</a><a href="#trade-off">Trade-off</a><a href="#demo">Demo</a><a href="#citation">Citation</a>
+</nav>
+<a class="btn solid watch" href="#demo"><i data-icon="Play"></i>Watch demo</a>
+<button id="menu" class="icon" aria-label="Menu" aria-expanded="false" aria-controls="links"><i data-icon="Menu"></i></button>
+</div>
+</header>
+<main>
+<section id="overview">
+<div class="intro">
+<div class="venue">ACM Multimedia 2026 <b></b> Rio de Janeiro</div>
+<h1>Between Touch and <em>Resonance</em><span>Factorised Liveness Modelling for Controllable Piano Performance Generation</span></h1>
+<div class="authors">
+<span>Kaichen Wang<sup>1,2,3</sup></span><span>Lin Shen<sup>1</sup></span><span>Chenkun Sun<sup>1</sup></span><span>Jishang Chen<sup>2</sup></span>
+<span>Kun Qian<sup>1</sup><i data-icon="Mail" role="img" aria-label="Corresponding author" title="Corresponding author"></i></span><span>Bin Hu<sup>1,2</sup><i data-icon="Mail" role="img" aria-label="Corresponding author" title="Corresponding author"></i></span><span>Augusto Sarti<sup>3</sup></span><span>Björn Schuller<sup>4</sup></span>
+</div>
+<div class="affils"><span><sup>1</sup>Beijing Institute of Technology</span><span><sup>2</sup>Central Conservatory of Music</span><span><sup>3</sup>Politecnico di Milano</span><span><sup>4</sup>Technische Universität München</span></div>
+<div class="actions">
+<a class="btn solid" href="assets/papers/paper.pdf"><i data-icon="FileText"></i>Paper PDF</a>
+<a class="btn" href="assets/papers/extended.pdf#page=10"><i data-icon="BookOpen"></i>Appendix</a>
+<a class="btn" href="https://doi.org/10.1145/3767308.3836442"><span class="doi" aria-hidden="true">doi</span>ACM Digital Library</a>
+<a class="btn" href="#citation"><i data-icon="Quote"></i>BibTeX</a>
+</div>
+</div>
+<p class="synopsis">We use piano generation to study what makes a performance sound live. PRESONA combines <strong>phrase-level control of expressive MIDI</strong> with <strong>audio-guided refinement</strong> to explore the trade&#8209;off between expressive control and acoustic realism.</p>
+<div class="art">
+<canvas id="ribbon" aria-label="Conceptual illustration of discrete piano events flowing into resonant sound waves"></canvas>
+<button id="motion" class="icon" title="Pause animation" aria-label="Pause animation"><i data-icon="Pause"></i></button>
+</div>
+</section>
+<section id="motivation" class="band">
+<div class="wrap">
+<p class="kicker">Motivation</p>
+<h2>What happens when a pianist <em>holds back?</em></h2>
+<p class="lead">Imagine a pianist delaying the last note of a phrase. With the pedal down, the previous chord may still be ringing when that note arrives. With the pedal up, the same delay can leave a moment of silence.</p>
+<div class="pair">
+<div><h3>The performance</h3><p>The pianist shapes the ending through the timing of the final note, the strength of the keystroke and the release of the keys and pedal. We can describe these choices in MIDI.</p></div>
+<div class="warm"><h3>The sound</h3><p>How clearly we hear that pause depends on how quickly the chord fades and how the strings resonate. Even with the same MIDI, different renderings can change the impression of the ending.</p></div>
+</div>
+<p class="lead statement">The challenge is to bring the sound closer to a live recording without losing the intended phrasing.</p>
+</div>
+</section>
+<section id="method" class="band paper">
+<div class="wrap">
+<p class="kicker">Method</p>
+<h2>One phrase, <em>two connected stages</em></h2>
+<p class="lead">We use the same musical phrase at both stages. The first shapes the performance in MIDI. The second evaluates the sound of several variations and checks how closely each follows the requested interpretation.</p>
+<details><summary>Graphical overview</summary>
+<figure><button class="zoom" data-image="overview" aria-label="Enlarge PRESONA graphical overview"><img loading="lazy" src="assets/figures/overview.png" alt="PRESONA graphical overview"><span data-icon="Maximize2"></span></button><figcaption>The phrase is the shared unit of performance control and acoustic comparison. <a href="assets/figures/overview.pdf">Original PDF</a></figcaption></figure>
+</details>
+<div class="stage"><div><p class="kicker">Stage I</p><h3>Shaping the performance</h3><p>PRESONA generates a MIDI phrase from style labels and musical context. Four controls shape when notes begin, how strongly they are played, how they connect and how the pianist uses the pedal.</p></div>
+<div class="controls">
+<div class="choices" aria-label="Performance control" role="group"><button aria-pressed="true">Rubato</button><button aria-pressed="false">Dynamics</button><button aria-pressed="false">Articulation</button><button aria-pressed="false">Pedal</button></div>
+<canvas id="example" aria-hidden="true"></canvas>
+<p id="explain" aria-live="polite">A slight delay before the next note gives the phrase room to breathe.</p>
+</div></div>
+<div class="stage warm"><div><p class="kicker">Stage II</p><h3>Refining the sound</h3><p>PRESONA renders variations of the expressive MIDI as audio. A reward model scores each rendition for performance naturalness and acoustic realism. When selecting a rendition, PRESONA penalises departures from the Stage I controls.</p></div>
+<div><h4>Two renderings and one recording</h4><p>We train the reward model on aligned examples from MAESTRO. For each phrase, we pair a mechanical rendering and a rendering of the pianist’s expressive MIDI with the original piano recording.</p></div></div>
+<figure><button class="zoom" data-image="architecture" aria-label="Enlarge Architecture of the two stages of PRESONA"><img loading="lazy" src="assets/figures/architecture.png" alt="Architecture of the two stages of PRESONA"><span data-icon="Maximize2"></span></button><figcaption>Stage I produces expressive MIDI. Stage II evaluates rendered candidates against the intended performance. <a href="assets/figures/architecture.pdf">Original PDF</a></figcaption></figure>
+</div>
+</section>
+<section id="results" class="band">
+<div class="wrap">
+<p class="kicker">Results</p>
+<h2>Listening tests and <em>acoustic measures</em></h2>
+<p class="lead">Fourteen listeners compared the final output with either the mechanical baseline or the Stage I rendering in a blind test. For each pair, they chose which sounded more natural, which sounded more like a live performance and which they preferred overall.</p>
+<div class="preferences">
+<div><strong>90.48%</strong><h4>Final vs Mechanical</h4><p>152 of 168 judgements favoured the final output.</p></div>
+<div><strong>77.38%</strong><h4>Final vs Stage I</h4><p>130 of 168 judgements favoured the final output.</p></div>
+</div>
+<p class="note">Pooled across three criteria, with 56 judgements per criterion and comparison.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Preference for Final</th><th scope="col">Naturalness</th><th scope="col">Live-like quality</th><th scope="col">Overall preference</th></tr></thead><tbody><tr><th scope="row">vs Mechanical</th><td>87.50%</td><td>91.07%</td><td>92.86%</td></tr><tr><th scope="row">vs Stage I</th><td>76.79%</td><td>76.79%</td><td>78.57%</td></tr></tbody></table></div>
+<div class="resultRow"><div><h3>Perceptibility of the four controls</h3><p>In a separate task, listeners correctly identified the direction of a change in 78 of 112 judgements (69.64%). Changes in dynamics and articulation were easiest to hear. For rubato and pedal, the confidence intervals include the 50% chance level.</p></div>
+<div class="intervals"><h4>Direction identified correctly</h4>
+<div class="range"><div>Timing / Rubato <b>64.29%</b> <small>[45.83, 79.29]</small></div><div class="track" style="--v:64.29%;--lo:45.83%;--hi:79.29%"><i></i></div></div>
+<div class="range"><div>Dynamics <b>78.57%</b> <small>[60.46, 89.79]</small></div><div class="track" style="--v:78.57%;--lo:60.46%;--hi:89.79%"><i></i></div></div>
+<div class="range"><div>Articulation <b>75.00%</b> <small>[56.64, 87.32]</small></div><div class="track" style="--v:75.00%;--lo:56.64%;--hi:87.32%"><i></i></div></div>
+<div class="range"><div>Pedal <b>60.71%</b> <small>[42.41, 76.43]</small></div><div class="track" style="--v:60.71%;--lo:42.41%;--hi:76.43%"><i></i></div></div>
+<p class="note">95% Wilson intervals · 28 judgements per axis · Chance: 50%</p></div></div>
+<h3>From Stage I to the final output</h3>
+<p class="measure">After alignment, the audio realism score rose from 0.398 to 0.448. Performance realism changed little, from 0.501 to 0.504. The control preservation score shows how closely the final output followed the expressive choices made in Stage I.</p>
+<div class="scroll"><table><thead><tr><th scope="col">System</th><th scope="col">Performance realism</th><th scope="col">Audio realism</th><th scope="col">Control preservation</th></tr></thead><tbody><tr><th scope="row">Mechanical</th><td>0.502</td><td>0.403</td><td>0.000</td></tr><tr><th scope="row">Stage I</th><td>0.501</td><td>0.398</td><td>1.000</td></tr><tr><th scope="row">Final</th><td>0.504</td><td>0.448</td><td>0.592</td></tr></tbody></table></div>
+<p class="note">Higher scores indicate closer agreement with the target. Mechanical and Stage I define the two preservation anchors.</p>
+<details><summary>Single-axis control tests</summary>
+<p>On 96 phrases, a test passes when the target shift is at least 1.00 and leakage to other axes is below 0.75. Shifts and leakage are medians with 95% bootstrap intervals.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Axis</th><th scope="col">On-axis shift</th><th scope="col">Leakage</th><th scope="col">Pass rate</th></tr></thead><tbody><tr><th scope="row">Timing / Rubato</th><td>0.41 [0.22, 0.76]</td><td>4.23 [2.09, 7.18]</td><td>15.62%</td></tr><tr><th scope="row">Dynamics</th><td>2.06 [1.96, 2.18]</td><td>0.38 [0.33, 0.50]</td><td>77.08%</td></tr><tr><th scope="row">Articulation</th><td>0.67 [0.54, 0.93]</td><td>1.93 [1.35, 2.28]</td><td>23.96%</td></tr><tr><th scope="row">Pedal</th><td>0.73 [0.67, 0.85]</td><td>1.75 [1.42, 2.04]</td><td>13.54%</td></tr><tr><th scope="row">Overall</th><td>0.97</td><td>2.07</td><td>32.55%</td></tr></tbody></table></div>
+<figure><button class="zoom" data-image="axes" aria-label="Enlarge Control ranges, dependencies and sensitivity to phrase context"><img loading="lazy" src="assets/figures/axes.png" alt="Control ranges, dependencies and sensitivity to phrase context"><span data-icon="Maximize2"></span></button><figcaption>Control axes in the reference corpus. <a href="assets/figures/axes.pdf">Original PDF</a></figcaption></figure>
+</details>
+<details><summary>Reference analysis on MAESTRO</summary>
+<p>Across the three pairings, versions of the same phrase were closer in descriptor space than randomly paired phrases.</p>
+<figure><button class="zoom" data-image="distances" aria-label="Enlarge Distances between matched and random pairs"><img loading="lazy" src="assets/figures/distances.png" alt="Distances between matched and random pairs"><span data-icon="Maximize2"></span></button><figcaption>Cross-domain distances on the test split. <a href="assets/figures/distances.pdf">Original PDF</a></figcaption></figure>
+<h4>Mechanical to expressive rendering</h4>
+<div class="scroll"><table><thead><tr><th scope="col">Family</th><th scope="col">Significant descriptors</th><th scope="col">Mean standardised shift</th><th scope="col">95% CI</th></tr></thead><tbody><tr><th scope="row">Timing / Rubato</th><td>3/3</td><td>0.65</td><td>[0.61, 0.69]</td></tr><tr><th scope="row">Dynamics</th><td>3/3</td><td>1.02</td><td>[0.99, 1.06]</td></tr><tr><th scope="row">Articulation</th><td>2/2</td><td>1.61</td><td>[1.58, 1.65]</td></tr></tbody></table></div>
+<h4>Pedal activity</h4>
+<div class="scroll"><table><thead><tr><th scope="col">Pedal</th><th scope="col">Nonzero fraction</th><th scope="col">Median ratio</th><th scope="col">Mean ratio</th></tr></thead><tbody><tr><th scope="row">Sustain (CC64)</th><td>97.91%</td><td>70.00%</td><td>60.41%</td></tr><tr><th scope="row">Una corda (CC67)</th><td>60.64%</td><td>6.54%</td><td>20.82%</td></tr></tbody></table></div>
+<h4>Expressive rendering to real recording</h4>
+<div class="scroll"><table><thead><tr><th scope="col">Family</th><th scope="col">Significant descriptors</th><th scope="col">Mean standardised shift</th><th scope="col">95% CI</th></tr></thead><tbody><tr><th scope="row">Envelope / loudness contour</th><td>3/3</td><td>0.21</td><td>[0.20, 0.22]</td></tr><tr><th scope="row">Transient behaviour</th><td>3/3</td><td>0.12</td><td>[0.11, 0.12]</td></tr><tr><th scope="row">Decay / resonance</th><td>2/3</td><td>0.09</td><td>[0.08, 0.09]</td></tr><tr><th scope="row">Spectral evolution</th><td>3/3</td><td>0.05</td><td>[0.05, 0.05]</td></tr></tbody></table></div>
+</details></div></section>
+<section id="trade-off" class="band paper">
+<div class="wrap">
+<p class="kicker">Trade-off</p>
+<h2>Acoustic realism and <em>expressive control</em></h2>
+<p class="lead">When we removed the control preservation objective, the audio realism score rose from 0.448 to 0.465. Control preservation fell from 0.592 to 0.193.</p>
+<div class="compare">
+<div class="plotArea"><h4>Audio realism</h4><div id="plot"><div class="guides" aria-hidden="true"></div></div><h4>Control preservation</h4></div>
+<div><div id="variants" role="group" aria-label="Model configuration"></div><p id="reading" aria-live="polite"></p></div>
+</div>
+<details><summary>All ablation scores</summary>
+<div class="scroll"><table><thead><tr><th scope="col">Configuration</th><th scope="col">Performance realism</th><th scope="col">Audio realism</th><th scope="col">Control preservation</th></tr></thead><tbody><tr><th scope="row">Full PRESONA</th><td>0.504</td><td>0.448</td><td>0.592</td></tr><tr><th scope="row">Without factorisation</th><td>0.502</td><td>0.417</td><td>0.063</td></tr><tr><th scope="row">Without preservation</th><td>0.502</td><td>0.465</td><td>0.193</td></tr><tr><th scope="row">Reduced controls</th><td>0.503</td><td>0.431</td><td>0.326</td></tr></tbody></table></div></details>
+<div class="outlook">
+<h3>Scope and future work</h3>
+<p>Control precision varied across the four axes, and our listening study involved 14 participants. We plan to expand the pre-training corpus and run larger listening studies to test how reliably each control remains audible after refinement.</p>
+<p>With aligned performance data and recordings, we could also test this approach on other instruments and on performances that combine sound and movement.</p>
+</div>
+</div></section>
+<section id="demo" class="band"><div class="wrap"><p class="kicker">Video demo</p><h2>PRESONA <em>in action</em></h2>
+<p class="lead">Listen to the same phrase in three forms: the mechanical baseline, the expressive MIDI rendering and the final audio. Notice how the spacing between notes and the resonance of earlier chords shape the ending.</p>
+<video controls playsinline preload="none" poster="assets/video/poster.jpg" width="1920" height="1074" aria-label="PRESONA prototype demonstration" src="assets/video/demo.mp4"></video>
+<a class="video-link" href="assets/video/demo.mp4">Open video (MP4, 1:55)</a></div></section>
+<section id="citation" class="band"><div class="wrap">
+<p class="kicker">Citation</p>
+<div class="citeHeading"><h2>Cite this paper</h2><div class="actions"><button class="btn solid" id="copy"><i data-icon="Copy"></i><span aria-live="polite">Copy BibTeX</span></button><a class="btn" href="citation.bib" download><i data-icon="Download"></i>.bib</a></div></div>
+<pre><code>@inproceedings{wang2026between,
+  title = {Between Touch and Resonance: Factorised Liveness Modelling
+           for Controllable Piano Performance Generation},
+  author = {Wang, Kaichen and Shen, Lin and Sun, Chenkun and Chen, Jishang
+            and Qian, Kun and Hu, Bin and Sarti, Augusto and Schuller, Björn},
+  booktitle = {Proceedings of the 34th ACM International Conference on Multimedia},
+  series = {MM '26},
+  year = {2026},
+  publisher = {Association for Computing Machinery},
+  doi = {10.1145/3767308.3836442},
+  url = {https://doi.org/10.1145/3767308.3836442}
+}</code></pre>
+<a class="link" href="https://doi.org/10.1145/3767308.3836442">doi.org/10.1145/3767308.3836442</a>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><svg width="36" height="34" viewBox="0 0 36 34" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#146457" stroke-width="3.6" stroke-linecap="round"><path d="M3 14v8m6-14v19m6-24v21m6-14v20m6-23v16m6-10v5"/></svg>PRESONA</a><p>Paper and figures © 2026 Kaichen Wang et al. · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></footer>
+<dialog aria-label="Enlarged paper figure"><div class="tools"><button class="icon" aria-label="Zoom out" title="Zoom out"><i data-icon="Minus"></i></button><button class="icon" aria-label="Zoom in" title="Zoom in"><i data-icon="Plus"></i></button><button class="icon" aria-label="Close" title="Close"><i data-icon="X"></i></button></div><div class="viewer"><img alt=""></div></dialog>
+</body></html>
