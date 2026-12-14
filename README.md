@@ -44,4 +44,4 @@ Kaichen Wang et al. (2026). *Between Touch and Resonance: Factorised Liveness Mo
 
 ## Credits and licensing
 
-Paper and figures © 2026 Kaichen Wang et al., licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The web edition reproduces the figures and reformats the tables. The PDF copies omit contact details and document metadata. The paper licence does not cover the demonstration video. Icons by [Lucide](https://lucide.dev/) are distributed under their [licence](assets/lucide-LICENSE.txt).
+Paper and figures © 2026 Kaichen Wang et al., licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Icons by [Lucide](https://lucide.dev/) are distributed under their [licence](assets/lucide-LICENSE.txt).
